@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-ameno
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.amenoaiagentontology.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-ameno")
+  (:iri-base "https://itonami.cloud/ns/ameno-ai-agent-ontology#")
+
+  (class :ameno-ai-agent-ontology/AgentIdentity
+    (:extends [:kotoba/Resource])
+    (:implements [:ameno-ai-agent-ontology/DomainGovernedArtifact])
+    (:primary-key :ameno-ai-agent-ontology/entityId)
+    (:required [:ameno-ai-agent-ontology/entityId :ameno-ai-agent-ontology/didIdentifier :ameno-ai-agent-ontology/publicKeyHash :ameno-ai-agent-ontology/registrationTimestamp :ameno-ai-agent-ontology/isActive :ameno-ai-agent-ontology/trustLevel])
+    (:invariant "An AgentIdentity must have a unique didIdentifier and cannot be reactivated once isActive is set to false.")
+    (:meaning "governance"))
+
+  (class :ameno-ai-agent-ontology/InferenceSession
+    (:extends [:kotoba/Resource])
+    (:implements [:ameno-ai-agent-ontology/DomainGovernedArtifact])
+    (:primary-key :ameno-ai-agent-ontology/entityId)
+    (:required [:ameno-ai-agent-ontology/entityId :ameno-ai-agent-ontology/modelIdentifier :ameno-ai-agent-ontology/runtimeMode :ameno-ai-agent-ontology/tokenCount :ameno-ai-agent-ontology/latencyMs :ameno-ai-agent-ontology/startedAt :ameno-ai-agent-ontology/completedAt])
+    (:invariant "An InferenceSession must transition from startedAt to completedAt exactly once; no session may have both timestamps null after termination.")
+    (:meaning "lifecycle"))
+
+  (class :ameno-ai-agent-ontology/MemoryVault
+    (:extends [:kotoba/Resource])
+    (:implements [:ameno-ai-agent-ontology/DomainGovernedArtifact])
+    (:primary-key :ameno-ai-agent-ontology/entityId)
+    (:required [:ameno-ai-agent-ontology/entityId :ameno-ai-agent-ontology/vaultNamespace :ameno-ai-agent-ontology/embeddingDimension :ameno-ai-agent-ontology/entryCount :ameno-ai-agent-ontology/isPrivate :ameno-ai-agent-ontology/lastCheckpoint])
+    (:invariant "A MemoryVault's entryCount must never decrease, and lastCheckpoint must be monotonically non-decreasing.")
+    (:meaning "data-integrity"))
+
+  (class :ameno-ai-agent-ontology/SwarmNode
+    (:extends [:kotoba/Resource])
+    (:implements [:ameno-ai-agent-ontology/DomainGovernedArtifact])
+    (:primary-key :ameno-ai-agent-ontology/entityId)
+    (:required [:ameno-ai-agent-ontology/entityId :ameno-ai-agent-ontology/nodeRole :ameno-ai-agent-ontology/connectedPeers :ameno-ai-agent-ontology/uptimeSeconds :ameno-ai-agent-ontology/lastHeartbeat :ameno-ai-agent-ontology/isDaemon])
+    (:invariant "A SwarmNode acting as coordinator requires at least 3 connectedPeers to maintain quorum for swarm decisions.")
+    (:meaning "consensus"))
+
+  (class :ameno-ai-agent-ontology/ToolDefinition
+    (:extends [:kotoba/Resource])
+    (:implements [:ameno-ai-agent-ontology/DomainGovernedArtifact])
+    (:primary-key :ameno-ai-agent-ontology/entityId)
+    (:required [:ameno-ai-agent-ontology/entityId :ameno-ai-agent-ontology/toolName :ameno-ai-agent-ontology/toolVersion :ameno-ai-agent-ontology/invocationCount :ameno-ai-agent-ontology/isEnabled :ameno-ai-agent-ontology/schemaHash])
+    (:invariant "Once a LoraAdapter has a non-null trainedAt, its rank and baseModelId must remain immutable to preserve reproducibility.")
+    (:meaning "provenance"))
+
+  (class :ameno-ai-agent-ontology/LoraAdapter
+    (:extends [:kotoba/Resource])
+    (:implements [:ameno-ai-agent-ontology/DomainGovernedArtifact])
+    (:primary-key :ameno-ai-agent-ontology/entityId)
+    (:required [:ameno-ai-agent-ontology/entityId :ameno-ai-agent-ontology/adapterName :ameno-ai-agent-ontology/baseModelId :ameno-ai-agent-ontology/rank :ameno-ai-agent-ontology/trainingLoss :ameno-ai-agent-ontology/trainedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A Low-Rank Adaptation weight set used to fine-tune a base model for a specific task or domain."))
+
+  (relation :ameno-ai-agent-ontology/agentIdentityOwnsMemoryVault
+    (:from :ameno-ai-agent-ontology/AgentIdentity)
+    (:to :ameno-ai-agent-ontology/MemoryVault)
+    (:foreign-key :ameno-ai-agent-ontology/entityId))
+
+  (relation :ameno-ai-agent-ontology/swarmNodeHostsInferenceSession
+    (:from :ameno-ai-agent-ontology/SwarmNode)
+    (:to :ameno-ai-agent-ontology/InferenceSession)
+    (:foreign-key :ameno-ai-agent-ontology/entityId))
+
+  (relation :ameno-ai-agent-ontology/inferenceSessionUsesTool
+    (:from :ameno-ai-agent-ontology/InferenceSession)
+    (:to :ameno-ai-agent-ontology/ToolDefinition)
+    (:foreign-key :ameno-ai-agent-ontology/entityId))
+
+  (relation :ameno-ai-agent-ontology/loraAdapterAugmentsInference
+    (:from :ameno-ai-agent-ontology/LoraAdapter)
+    (:to :ameno-ai-agent-ontology/InferenceSession)
+    (:foreign-key :ameno-ai-agent-ontology/entityId))
+
+  (relation :ameno-ai-agent-ontology/agentIdentityParticipatesInSwarm
+    (:from :ameno-ai-agent-ontology/AgentIdentity)
+    (:to :ameno-ai-agent-ontology/SwarmNode)
+    (:foreign-key :ameno-ai-agent-ontology/entityId))
+
+  (action :ameno-ai-agent-ontology/register-agent-identity
+    (:target :ameno-ai-agent-ontology/AgentIdentity)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create and register a new DID-based agent identity, generating key pairs and publishing to the swarm registry."))
+
+  (action :ameno-ai-agent-ontology/start-inference-session
+    (:target :ameno-ai-agent-ontology/InferenceSession)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Launch a new inference session on the specified SwarmNode using the given model and optional LoRA adapter."))
+
+  (action :ameno-ai-agent-ontology/checkpoint-memory-vault
+    (:target :ameno-ai-agent-ontology/MemoryVault)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Persist the current state of a memory vault to durable storage, updating the lastCheckpoint timestamp."))
+
+  (action :ameno-ai-agent-ontology/join-swarm-node
+    (:target :ameno-ai-agent-ontology/SwarmNode)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register a new node into the swarm network, establishing peer connections and receiving a node role."))
+
+  (action :ameno-ai-agent-ontology/train-lora-adapter
+    (:target :ameno-ai-agent-ontology/LoraAdapter)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiate or continue training a LoRA adapter on a base model using collected training data from memory vaults."))
+
+  (action :ameno-ai-agent-ontology/revoke-agent-identity
+    (:target :ameno-ai-agent-ontology/AgentIdentity)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark an agent identity as inactive, revoking its ability to participate in swarm communication and inference."))
+
+)
