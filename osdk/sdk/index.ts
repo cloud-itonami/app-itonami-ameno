@@ -13,9 +13,11 @@ export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
   AgentIdentity,
+  RepositoryAnchor,
   InferenceSession,
   LoraAdapter,
   MemoryVault,
+  SekaiShushuDomain,
   SwarmNode,
   ToolDefinition,
 } from './ontology/objects.js';

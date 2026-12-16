@@ -1,0 +1,24 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-ameno
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.amenoagentswarm.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-ameno")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 2)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 3021)
+    (:md/sha256 "e3840ef7a9f48878e99d83e0f7aad62f4f54affa554d96a0bdcd314214a4de55"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "daemon/README.md")
+    (:md/role :readme)
+    (:md/bytes 4195)
+    (:md/sha256 "ebc2bfde88501a2f7a3427273ddf51c2a5a9f9fa204a85db9ab856959aff9c9c"))
+
+)

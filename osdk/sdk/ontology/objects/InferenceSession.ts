@@ -1,9 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SwarmNode } from './SwarmNode.js';
-import type { ToolDefinition } from './ToolDefinition.js';
+import type { AgentIdentity } from './AgentIdentity.js';
 import type { LoraAdapter } from './LoraAdapter.js';
+import type { ToolDefinition } from './ToolDefinition.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,6 +19,7 @@ import type {
 
 export namespace InferenceSession {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
@@ -26,20 +27,27 @@ export namespace InferenceSession {
     | 'executionMode'
     | 'governanceStatus'
     | 'latencyMs'
-    | 'modelIdentifier'
-    | 'runtimeMode'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sessionIdentifier'
     | 'startedAt'
     | 'tokenCount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly adapter: $SingleLinkAccessor<LoraAdapter>;
-    readonly hostNode: $SingleLinkAccessor<SwarmNode>;
-    readonly toolInvocations: ToolDefinition.ObjectSet;
+    readonly invokedBySession: $SingleLinkAccessor<ToolDefinition>;
+    readonly participatingAgent: $SingleLinkAccessor<AgentIdentity>;
+    readonly usedAdapters: LoraAdapter.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -85,15 +93,21 @@ export namespace InferenceSession {
     /**
      *   property status: active
      *
-     *   display name: 'ModelIdentifier'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly modelIdentifier: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RuntimeMode'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly runtimeMode: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SessionIdentifier'
+     */
+    readonly sessionIdentifier: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -148,7 +162,7 @@ export interface InferenceSession extends $ObjectTypeDefinition {
     strictProps: InferenceSession.StrictProps;
     requiredProps: 'entityId';
     apiName: 'InferenceSession';
-    description: 'A single model inference run, either local (WASM/ONNX) or remote (Ollama), producing generated output.';
+    description: 'A running or completed inference session bound to an agent identity, tracking model execution state and resource usage.';
     displayName: 'Inference Session';
     icon: {
       type: 'blueprint';
@@ -157,20 +171,26 @@ export interface InferenceSession extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      adapter: $ObjectMetadata.Link<LoraAdapter, false>;
-      hostNode: $ObjectMetadata.Link<SwarmNode, false>;
-      toolInvocations: $ObjectMetadata.Link<ToolDefinition, true>;
+      invokedBySession: $ObjectMetadata.Link<ToolDefinition, false>;
+      participatingAgent: $ObjectMetadata.Link<AgentIdentity, false>;
+      usedAdapters: $ObjectMetadata.Link<LoraAdapter, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,15 +236,21 @@ export interface InferenceSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ModelIdentifier'
+       *   display name: 'OntologyVerificationState'
        */
-      modelIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RuntimeMode'
+       *   display name: 'RepositoryAnchorId'
        */
-      runtimeMode: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SessionIdentifier'
+       */
+      sessionIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

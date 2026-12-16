@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-ameno under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,21 +128,25 @@ export const objAgentIdentity = defineObject({
   apiName: "AgentIdentity",
   displayName: "Agent Identity",
   pluralDisplayName: "Agent Identitys",
-  description: "A DID-based cryptographic identity for an Ameno agent instance, used for authenticated peer-to-peer communication.",
+  description: "A registered autonomous agent with a DID-based cryptographic identity, capable of participating in swarm coordination and inference.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     didIdentifier: str(),
-    publicKeyHash: str(),
+    displayName: str(),
     registrationTimestamp: ts(),
-    isActive: bool(),
-    trustLevel: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    revoked: bool(),
+    trustScore: dbl(),
+    swarmRole: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,94 +156,24 @@ export const objInferenceSession = defineObject({
   apiName: "InferenceSession",
   displayName: "Inference Session",
   pluralDisplayName: "Inference Sessions",
-  description: "A single model inference run, either local (WASM/ONNX) or remote (Ollama), producing generated output.",
+  description: "A running or completed inference session bound to an agent identity, tracking model execution state and resource usage.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    modelIdentifier: str(),
-    runtimeMode: str(),
-    tokenCount: int(),
-    latencyMs: dbl(),
+    sessionIdentifier: str(),
     startedAt: ts(),
     completedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objMemoryVault = defineObject({
-  apiName: "MemoryVault",
-  displayName: "Memory Vault",
-  pluralDisplayName: "Memory Vaults",
-  description: "A persistent memory store for an agent, holding embeddings, conversation history, and RAG context.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    vaultNamespace: str(),
-    embeddingDimension: int(),
-    entryCount: int(),
-    isPrivate: bool(),
-    lastCheckpoint: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objSwarmNode = defineObject({
-  apiName: "SwarmNode",
-  displayName: "Swarm Node",
-  pluralDisplayName: "Swarm Nodes",
-  description: "A participant in the Ameno swarm network, capable of coordinating inference, tool execution, and knowledge sharing.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    nodeRole: str(),
-    connectedPeers: int(),
-    uptimeSeconds: int(),
-    lastHeartbeat: ts(),
-    isDaemon: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objToolDefinition = defineObject({
-  apiName: "ToolDefinition",
-  displayName: "Tool Definition",
-  pluralDisplayName: "Tool Definitions",
-  description: "A registered tool that agents can invoke during inference, such as file I/O, web search, or code execution.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    toolName: str(),
-    toolVersion: str(),
-    invocationCount: int(),
-    isEnabled: bool(),
-    schemaHash: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    tokenCount: int(),
+    latencyMs: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -205,24 +183,157 @@ export const objLoraAdapter = defineObject({
   apiName: "LoraAdapter",
   displayName: "LoRA Adapter",
   pluralDisplayName: "LoRA Adapters",
-  description: "A Low-Rank Adaptation weight set used to fine-tune a base model for a specific task or domain.",
+  description: "A Low-Rank Adaptation weight set trained or loaded for a specific agent or task domain.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    adapterName: str(),
-    baseModelId: str(),
+    adapterIdentifier: str(),
     rank: int(),
-    trainingLoss: dbl(),
+    alpha: dbl(),
     trainedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    active: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
+});
+
+export const objMemoryVault = defineObject({
+  apiName: "MemoryVault",
+  displayName: "Memory Vault",
+  pluralDisplayName: "Memory Vaults",
+  description: "A persistent memory store for an agent, containing checkpointed context, embeddings, and retrieval-augmented state.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    vaultIdentifier: str(),
+    embeddingDimension: int(),
+    checkpointCount: int(),
+    lastCheckpointAt: ts(),
+    encrypted: bool(),
+    storageBytes: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objSwarmNode = defineObject({
+  apiName: "SwarmNode",
+  displayName: "Swarm Node",
+  pluralDisplayName: "Swarm Nodes",
+  description: "A node in the distributed swarm topology, representing a compute endpoint that hosts agent capabilities.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    nodeIdentifier: str(),
+    joinedAt: ts(),
+    cpuCapacity: dbl(),
+    gpuCapacity: dbl(),
+    online: bool(),
+    lastHeartbeatAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objToolDefinition = defineObject({
+  apiName: "ToolDefinition",
+  displayName: "Tool Definition",
+  pluralDisplayName: "Tool Definitions",
+  description: "A declarative specification for a tool that agents can invoke, including input schema and execution constraints.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    toolIdentifier: str(),
+    toolName: str(),
+    invocationCount: int(),
+    lastInvokedAt: ts(),
+    requiresEgress: bool(),
+    schemaVersion: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkAgentIdentityParticipatesInSession = defineLink({
+  apiName: "agentIdentityParticipatesInSession",
+  one: {
+    object: objAgentIdentity,
+    metadata: {
+      apiName: "participatingSessions",
+      displayName: "participatingSessions",
+      pluralDisplayName: "participatingSessions",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objInferenceSession,
+    metadata: {
+      apiName: "participatingAgent",
+      displayName: "participatingAgent",
+      pluralDisplayName: "participatingAgent",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkInferenceSessionUsesLoraAdapter = defineLink({
+  apiName: "inferenceSessionUsesLoraAdapter",
+  one: {
+    object: objInferenceSession,
+    metadata: {
+      apiName: "usedAdapters",
+      displayName: "usedAdapters",
+      pluralDisplayName: "usedAdapters",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objLoraAdapter,
+    metadata: {
+      apiName: "usedBySession",
+      displayName: "usedBySession",
+      pluralDisplayName: "usedBySession",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
 });
 
 export const linkAgentIdentityOwnsMemoryVault = defineLink({
@@ -230,126 +341,145 @@ export const linkAgentIdentityOwnsMemoryVault = defineLink({
   one: {
     object: objAgentIdentity,
     metadata: {
-      apiName: "memoryVaults",
-      displayName: "memoryVaults",
-      pluralDisplayName: "memoryVaults",
+      apiName: "ownedVaults",
+      displayName: "ownedVaults",
+      pluralDisplayName: "ownedVaults",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objMemoryVault,
     metadata: {
-      apiName: "ownerIdentity",
-      displayName: "ownerIdentity",
-      pluralDisplayName: "ownerIdentity",
+      apiName: "ownedByAgent",
+      displayName: "ownedByAgent",
+      pluralDisplayName: "ownedByAgent",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSwarmNodeHostsInferenceSession = defineLink({
-  apiName: "swarmNodeHostsInferenceSession",
+export const linkSwarmNodeHostsAgentIdentity = defineLink({
+  apiName: "swarmNodeHostsAgentIdentity",
   one: {
     object: objSwarmNode,
     metadata: {
-      apiName: "inferenceSessions",
-      displayName: "inferenceSessions",
-      pluralDisplayName: "inferenceSessions",
+      apiName: "hostedAgents",
+      displayName: "hostedAgents",
+      pluralDisplayName: "hostedAgents",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objInferenceSession,
-    metadata: {
-      apiName: "hostNode",
-      displayName: "hostNode",
-      pluralDisplayName: "hostNode",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkInferenceSessionUsesTool = defineLink({
-  apiName: "inferenceSessionUsesTool",
-  one: {
-    object: objInferenceSession,
-    metadata: {
-      apiName: "toolInvocations",
-      displayName: "toolInvocations",
-      pluralDisplayName: "toolInvocations",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objToolDefinition,
-    metadata: {
-      apiName: "session",
-      displayName: "session",
-      pluralDisplayName: "session",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkLoraAdapterAugmentsInference = defineLink({
-  apiName: "loraAdapterAugmentsInference",
-  one: {
-    object: objLoraAdapter,
-    metadata: {
-      apiName: "augmentedSessions",
-      displayName: "augmentedSessions",
-      pluralDisplayName: "augmentedSessions",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objInferenceSession,
-    metadata: {
-      apiName: "adapter",
-      displayName: "adapter",
-      pluralDisplayName: "adapter",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkAgentIdentityParticipatesInSwarm = defineLink({
-  apiName: "agentIdentityParticipatesInSwarm",
-  one: {
     object: objAgentIdentity,
     metadata: {
-      apiName: "swarmMemberships",
-      displayName: "swarmMemberships",
-      pluralDisplayName: "swarmMemberships",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objSwarmNode,
-    metadata: {
-      apiName: "memberIdentity",
-      displayName: "memberIdentity",
-      pluralDisplayName: "memberIdentity",
+      apiName: "hostedByNode",
+      displayName: "hostedByNode",
+      pluralDisplayName: "hostedByNode",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
+});
+
+export const linkToolDefinitionInvokedBySession = defineLink({
+  apiName: "toolDefinitionInvokedBySession",
+  one: {
+    object: objToolDefinition,
+    metadata: {
+      apiName: "invokingSessions",
+      displayName: "invokingSessions",
+      pluralDisplayName: "invokingSessions",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objInferenceSession,
+    metadata: {
+      apiName: "invokedBySession",
+      displayName: "invokedBySession",
+      pluralDisplayName: "invokedBySession",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "amenoAgentSwarmToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "amenoAgentSwarmGovernedRecords",
+      displayName: "amenoAgentSwarmGovernedRecords",
+      pluralDisplayName: "amenoAgentSwarmGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAgentIdentity,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "amenoAgentSwarmToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "amenoAgentSwarmDomainItems",
+      displayName: "amenoAgentSwarmDomainItems",
+      pluralDisplayName: "amenoAgentSwarmDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAgentIdentity,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionRegisterAgentIdentity = defineCreateObjectAction({
   objectType: objAgentIdentity,
   apiName: "register-agent-identity",
   displayName: "Register Agent Identity",
-  description: "Create and register a new DID-based agent identity, generating key pairs and publishing to the swarm registry.",
+  description: "Registers a new agent identity with a DID-based cryptographic key pair, assigning an initial trust score and swarm role.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     didIdentifier: reqStr(),
-    publicKeyHash: reqStr(),
+    displayName: reqStr(),
+    registrationTimestamp: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRevokeAgentIdentity = defineCreateObjectAction({
+  objectType: objAgentIdentity,
+  apiName: "revoke-agent-identity",
+  displayName: "Revoke Agent Identity",
+  description: "Revokes an existing agent identity, setting the revoked flag to true and invalidating all active sessions associated with the agent.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    didIdentifier: reqStr(),
+    displayName: reqStr(),
     registrationTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
@@ -363,51 +493,13 @@ export const actionStartInferenceSession = defineCreateObjectAction({
   objectType: objInferenceSession,
   apiName: "start-inference-session",
   displayName: "Start Inference Session",
-  description: "Launch a new inference session on the specified SwarmNode using the given model and optional LoRA adapter.",
+  description: "Initiates a new inference session for an agent, binding the session to the agent's identity and selecting an execution mode.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    modelIdentifier: reqStr(),
-    runtimeMode: reqStr(),
-    tokenCount: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionCheckpointMemoryVault = defineCreateObjectAction({
-  objectType: objMemoryVault,
-  apiName: "checkpoint-memory-vault",
-  displayName: "Checkpoint Memory Vault",
-  description: "Persist the current state of a memory vault to durable storage, updating the lastCheckpoint timestamp.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    vaultNamespace: reqStr(),
-    embeddingDimension: reqInt(),
-    entryCount: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionJoinSwarmNode = defineCreateObjectAction({
-  objectType: objSwarmNode,
-  apiName: "join-swarm-node",
-  displayName: "Join Swarm Node",
-  description: "Register a new node into the swarm network, establishing peer connections and receiving a node role.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    nodeRole: reqStr(),
-    connectedPeers: reqInt(),
-    uptimeSeconds: reqInt(),
+    sessionIdentifier: reqStr(),
+    startedAt: reqTs(),
+    completedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -420,13 +512,13 @@ export const actionTrainLoraAdapter = defineCreateObjectAction({
   objectType: objLoraAdapter,
   apiName: "train-lora-adapter",
   displayName: "Train LoRA Adapter",
-  description: "Initiate or continue training a LoRA adapter on a base model using collected training data from memory vaults.",
+  description: "Trains a new LoRA adapter or updates an existing one, computing and storing the validation digest upon completion.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    adapterName: reqStr(),
-    baseModelId: reqStr(),
+    adapterIdentifier: reqStr(),
     rank: reqInt(),
+    alpha: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -435,17 +527,36 @@ export const actionTrainLoraAdapter = defineCreateObjectAction({
   },
 });
 
-export const actionRevokeAgentIdentity = defineCreateObjectAction({
-  objectType: objAgentIdentity,
-  apiName: "revoke-agent-identity",
-  displayName: "Revoke Agent Identity",
-  description: "Mark an agent identity as inactive, revoking its ability to participate in swarm communication and inference.",
+export const actionCheckpointMemoryVault = defineCreateObjectAction({
+  objectType: objMemoryVault,
+  apiName: "checkpoint-memory-vault",
+  displayName: "Checkpoint Memory Vault",
+  description: "Creates a new checkpoint in the memory vault, capturing the current embedding state and context window.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    didIdentifier: reqStr(),
-    publicKeyHash: reqStr(),
-    registrationTimestamp: reqTs(),
+    vaultIdentifier: reqStr(),
+    embeddingDimension: reqInt(),
+    checkpointCount: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionJoinSwarmNode = defineCreateObjectAction({
+  objectType: objSwarmNode,
+  apiName: "join-swarm-node",
+  displayName: "Join Swarm Node",
+  description: "Registers a new compute node into the swarm topology, performing capacity assessment and establishing heartbeat connectivity.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    nodeIdentifier: reqStr(),
+    joinedAt: reqTs(),
+    cpuCapacity: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

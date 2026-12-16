@@ -2,7 +2,7 @@
   "actionTypes": {
     "checkpoint-memory-vault": {
       "apiName": "checkpoint-memory-vault",
-      "description": "Persist the current state of a memory vault to durable storage, updating the lastCheckpoint timestamp.",
+      "description": "Creates a new checkpoint in the memory vault, capturing the current embedding state and context window.",
       "displayName": "Checkpoint Memory Vault",
       "operations": [
         {
@@ -11,6 +11,24 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "checkpointCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "CheckpointCount",
+          "required": true,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -38,21 +56,21 @@
           "required": true,
           "typeClasses": []
         },
+        "encrypted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Encrypted",
+          "required": false,
+          "typeClasses": []
+        },
         "entityId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "entryCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "EntryCount",
           "required": true,
           "typeClasses": []
         },
@@ -118,21 +136,39 @@
             }
           }
         },
-        "isPrivate": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsPrivate",
-          "required": false,
-          "typeClasses": []
-        },
-        "lastCheckpoint": {
+        "lastCheckpointAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastCheckpoint",
+          "displayName": "LastCheckpointAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "storageBytes": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "StorageBytes",
           "required": false,
           "typeClasses": []
         },
@@ -154,12 +190,12 @@
           "required": true,
           "typeClasses": []
         },
-        "vaultNamespace": {
+        "vaultIdentifier": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "VaultNamespace",
+          "displayName": "VaultIdentifier",
           "required": true,
           "typeClasses": []
         }
@@ -169,7 +205,7 @@
     },
     "join-swarm-node": {
       "apiName": "join-swarm-node",
-      "description": "Register a new node into the swarm network, establishing peer connections and receiving a node role.",
+      "description": "Registers a new compute node into the swarm topology, performing capacity assessment and establishing heartbeat connectivity.",
       "displayName": "Join Swarm Node",
       "operations": [
         {
@@ -178,12 +214,21 @@
         }
       ],
       "parameters": {
-        "connectedPeers": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ConnectedPeers",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "cpuCapacity": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "CpuCapacity",
           "required": true,
           "typeClasses": []
         },
@@ -276,31 +321,67 @@
             }
           }
         },
-        "isDaemon": {
+        "gpuCapacity": {
           "dataType": {
-            "type": "boolean"
+            "type": "double"
           },
           "description": "",
-          "displayName": "IsDaemon",
+          "displayName": "GpuCapacity",
           "required": false,
           "typeClasses": []
         },
-        "lastHeartbeat": {
+        "joinedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastHeartbeat",
+          "displayName": "JoinedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "lastHeartbeatAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastHeartbeatAt",
           "required": false,
           "typeClasses": []
         },
-        "nodeRole": {
+        "nodeIdentifier": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "NodeRole",
+          "displayName": "NodeIdentifier",
           "required": true,
+          "typeClasses": []
+        },
+        "online": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Online",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -310,15 +391,6 @@
           "description": "",
           "displayName": "UpdatedAt",
           "required": false,
-          "typeClasses": []
-        },
-        "uptimeSeconds": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "UptimeSeconds",
-          "required": true,
           "typeClasses": []
         },
         "validationDigest": {
@@ -336,7 +408,7 @@
     },
     "register-agent-identity": {
       "apiName": "register-agent-identity",
-      "description": "Create and register a new DID-based agent identity, generating key pairs and publishing to the swarm registry.",
+      "description": "Registers a new agent identity with a DID-based cryptographic key pair, assigning an initial trust score and swarm role.",
       "displayName": "Register Agent Identity",
       "operations": [
         {
@@ -345,6 +417,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -363,6 +444,15 @@
           "required": true,
           "typeClasses": []
         },
+        "displayName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DisplayName",
+          "required": true,
+          "typeClasses": []
+        },
         "egressPermitted": {
           "dataType": {
             "type": "boolean"
@@ -443,22 +533,13 @@
             }
           }
         },
-        "isActive": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsActive",
-          "required": false,
-          "typeClasses": []
-        },
-        "publicKeyHash": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PublicKeyHash",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "registrationTimestamp": {
@@ -470,12 +551,39 @@
           "required": true,
           "typeClasses": []
         },
-        "trustLevel": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "TrustLevel",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "revoked": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Revoked",
+          "required": false,
+          "typeClasses": []
+        },
+        "swarmRole": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SwarmRole",
+          "required": false,
+          "typeClasses": []
+        },
+        "trustScore": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "TrustScore",
           "required": false,
           "typeClasses": []
         },
@@ -503,7 +611,7 @@
     },
     "revoke-agent-identity": {
       "apiName": "revoke-agent-identity",
-      "description": "Mark an agent identity as inactive, revoking its ability to participate in swarm communication and inference.",
+      "description": "Revokes an existing agent identity, setting the revoked flag to true and invalidating all active sessions associated with the agent.",
       "displayName": "Revoke Agent Identity",
       "operations": [
         {
@@ -512,6 +620,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -527,6 +644,15 @@
           },
           "description": "",
           "displayName": "DidIdentifier",
+          "required": true,
+          "typeClasses": []
+        },
+        "displayName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DisplayName",
           "required": true,
           "typeClasses": []
         },
@@ -610,22 +736,13 @@
             }
           }
         },
-        "isActive": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsActive",
-          "required": false,
-          "typeClasses": []
-        },
-        "publicKeyHash": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PublicKeyHash",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "registrationTimestamp": {
@@ -637,12 +754,39 @@
           "required": true,
           "typeClasses": []
         },
-        "trustLevel": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "TrustLevel",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "revoked": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Revoked",
+          "required": false,
+          "typeClasses": []
+        },
+        "swarmRole": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SwarmRole",
+          "required": false,
+          "typeClasses": []
+        },
+        "trustScore": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "TrustScore",
           "required": false,
           "typeClasses": []
         },
@@ -670,7 +814,7 @@
     },
     "start-inference-session": {
       "apiName": "start-inference-session",
-      "description": "Launch a new inference session on the specified SwarmNode using the given model and optional LoRA adapter.",
+      "description": "Initiates a new inference session for an agent, binding the session to the agent's identity and selecting an execution mode.",
       "displayName": "Start Inference Session",
       "operations": [
         {
@@ -679,13 +823,22 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "completedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CompletedAt",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "createdAt": {
@@ -786,21 +939,30 @@
           "required": false,
           "typeClasses": []
         },
-        "modelIdentifier": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ModelIdentifier",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "runtimeMode": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RuntimeMode",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sessionIdentifier": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SessionIdentifier",
           "required": true,
           "typeClasses": []
         },
@@ -810,7 +972,7 @@
           },
           "description": "",
           "displayName": "StartedAt",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "tokenCount": {
@@ -819,7 +981,7 @@
           },
           "description": "",
           "displayName": "TokenCount",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -846,7 +1008,7 @@
     },
     "train-lora-adapter": {
       "apiName": "train-lora-adapter",
-      "description": "Initiate or continue training a LoRA adapter on a base model using collected training data from memory vaults.",
+      "description": "Trains a new LoRA adapter or updates an existing one, computing and storing the validation digest upon completion.",
       "displayName": "Train LoRA Adapter",
       "operations": [
         {
@@ -855,22 +1017,40 @@
         }
       ],
       "parameters": {
-        "adapterName": {
+        "active": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Active",
+          "required": false,
+          "typeClasses": []
+        },
+        "adapterIdentifier": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AdapterName",
+          "displayName": "AdapterIdentifier",
           "required": true,
           "typeClasses": []
         },
-        "baseModelId": {
+        "alpha": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "Alpha",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BaseModelId",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -962,6 +1142,15 @@
             }
           }
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "rank": {
           "dataType": {
             "type": "integer"
@@ -971,21 +1160,21 @@
           "required": true,
           "typeClasses": []
         },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "trainedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "TrainedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "trainingLoss": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "TrainingLoss",
           "required": false,
           "typeClasses": []
         },
@@ -1014,117 +1203,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-ameno under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AgentIdentity": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1133,19 +1314,46 @@
       },
       "linkTypes": [
         {
-          "apiName": "memoryVaults",
+          "apiName": "participatingSessions",
           "cardinality": "MANY",
-          "displayName": "memoryVaults",
+          "displayName": "participatingSessions",
+          "linkTypeRid": "ri.AgentIdentity.agent-identity-participates-in-session.InferenceSession",
+          "objectTypeApiName": "InferenceSession",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "ownedVaults",
+          "cardinality": "MANY",
+          "displayName": "ownedVaults",
           "linkTypeRid": "ri.AgentIdentity.agent-identity-owns-memory-vault.MemoryVault",
           "objectTypeApiName": "MemoryVault",
           "status": "ACTIVE"
         },
         {
-          "apiName": "swarmMemberships",
-          "cardinality": "MANY",
-          "displayName": "swarmMemberships",
-          "linkTypeRid": "ri.AgentIdentity.agent-identity-participates-in-swarm.SwarmNode",
+          "apiName": "hostedByNode",
+          "cardinality": "ONE",
+          "displayName": "hostedByNode",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.SwarmNode.swarm-node-hosts-agent-identity.AgentIdentity",
           "objectTypeApiName": "SwarmNode",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.ameno-agent-swarm-to-repository-anchor.AgentIdentity",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.ameno-agent-swarm-to-canonical-parent.AgentIdentity",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1153,7 +1361,7 @@
         "aliases": [],
         "apiName": "AgentIdentity",
         "datasources": [],
-        "description": "A DID-based cryptographic identity for an Ameno agent instance, used for authenticated peer-to-peer communication.",
+        "description": "A registered autonomous agent with a DID-based cryptographic identity, capable of participating in swarm coordination and inference.",
         "displayName": "Agent Identity",
         "icon": {
           "color": "#2D72D2",
@@ -1163,6 +1371,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AgentIdentity.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1181,6 +1401,18 @@
             },
             "displayName": "DidIdentifier",
             "rid": "ri.AgentIdentity.didIdentifier",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "displayName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DisplayName",
+            "rid": "ri.AgentIdentity.displayName",
             "status": {
               "type": "active"
             },
@@ -1235,24 +1467,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsActive",
-            "rid": "ri.AgentIdentity.isActive",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "publicKeyHash": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PublicKeyHash",
-            "rid": "ri.AgentIdentity.publicKeyHash",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AgentIdentity.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1271,12 +1491,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "trustLevel": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "TrustLevel",
-            "rid": "ri.AgentIdentity.trustLevel",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AgentIdentity.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "revoked": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Revoked",
+            "rid": "ri.AgentIdentity.revoked",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "swarmRole": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SwarmRole",
+            "rid": "ri.AgentIdentity.swarmRole",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "trustScore": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "TrustScore",
+            "rid": "ri.AgentIdentity.trustScore",
             "status": {
               "type": "active"
             },
@@ -1317,7 +1573,7 @@
     "InferenceSession": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1326,29 +1582,29 @@
       },
       "linkTypes": [
         {
-          "apiName": "hostNode",
+          "apiName": "participatingAgent",
           "cardinality": "ONE",
-          "displayName": "hostNode",
+          "displayName": "participatingAgent",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SwarmNode.swarm-node-hosts-inference-session.InferenceSession",
-          "objectTypeApiName": "SwarmNode",
+          "linkTypeRid": "ri.AgentIdentity.agent-identity-participates-in-session.InferenceSession",
+          "objectTypeApiName": "AgentIdentity",
           "status": "ACTIVE"
         },
         {
-          "apiName": "toolInvocations",
+          "apiName": "usedAdapters",
           "cardinality": "MANY",
-          "displayName": "toolInvocations",
-          "linkTypeRid": "ri.InferenceSession.inference-session-uses-tool.ToolDefinition",
-          "objectTypeApiName": "ToolDefinition",
+          "displayName": "usedAdapters",
+          "linkTypeRid": "ri.InferenceSession.inference-session-uses-lora-adapter.LoraAdapter",
+          "objectTypeApiName": "LoraAdapter",
           "status": "ACTIVE"
         },
         {
-          "apiName": "adapter",
+          "apiName": "invokedBySession",
           "cardinality": "ONE",
-          "displayName": "adapter",
+          "displayName": "invokedBySession",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.LoraAdapter.lora-adapter-augments-inference.InferenceSession",
-          "objectTypeApiName": "LoraAdapter",
+          "linkTypeRid": "ri.ToolDefinition.tool-definition-invoked-by-session.InferenceSession",
+          "objectTypeApiName": "ToolDefinition",
           "status": "ACTIVE"
         }
       ],
@@ -1356,7 +1612,7 @@
         "aliases": [],
         "apiName": "InferenceSession",
         "datasources": [],
-        "description": "A single model inference run, either local (WASM/ONNX) or remote (Ollama), producing generated output.",
+        "description": "A running or completed inference session bound to an agent identity, tracking model execution state and resource usage.",
         "displayName": "Inference Session",
         "icon": {
           "color": "#2D72D2",
@@ -1366,6 +1622,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.InferenceSession.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "completedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1450,24 +1718,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "modelIdentifier": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ModelIdentifier",
-            "rid": "ri.InferenceSession.modelIdentifier",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.InferenceSession.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "runtimeMode": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RuntimeMode",
-            "rid": "ri.InferenceSession.runtimeMode",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.InferenceSession.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sessionIdentifier": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SessionIdentifier",
+            "rid": "ri.InferenceSession.sessionIdentifier",
             "status": {
               "type": "active"
             },
@@ -1532,7 +1812,7 @@
     "LoraAdapter": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1541,10 +1821,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "augmentedSessions",
-          "cardinality": "MANY",
-          "displayName": "augmentedSessions",
-          "linkTypeRid": "ri.LoraAdapter.lora-adapter-augments-inference.InferenceSession",
+          "apiName": "usedBySession",
+          "cardinality": "ONE",
+          "displayName": "usedBySession",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.InferenceSession.inference-session-uses-lora-adapter.LoraAdapter",
           "objectTypeApiName": "InferenceSession",
           "status": "ACTIVE"
         }
@@ -1553,7 +1834,7 @@
         "aliases": [],
         "apiName": "LoraAdapter",
         "datasources": [],
-        "description": "A Low-Rank Adaptation weight set used to fine-tune a base model for a specific task or domain.",
+        "description": "A Low-Rank Adaptation weight set trained or loaded for a specific agent or task domain.",
         "displayName": "LoRA Adapter",
         "icon": {
           "color": "#2D72D2",
@@ -1563,24 +1844,48 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "adapterName": {
+          "active": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "AdapterName",
-            "rid": "ri.LoraAdapter.adapterName",
+            "displayName": "Active",
+            "rid": "ri.LoraAdapter.active",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "baseModelId": {
+          "adapterIdentifier": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BaseModelId",
-            "rid": "ri.LoraAdapter.baseModelId",
+            "displayName": "AdapterIdentifier",
+            "rid": "ri.LoraAdapter.adapterIdentifier",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "alpha": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "Alpha",
+            "rid": "ri.LoraAdapter.alpha",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.LoraAdapter.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1647,6 +1952,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.LoraAdapter.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "rank": {
             "dataType": {
               "type": "integer"
@@ -1659,24 +1976,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "trainedAt": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "TrainedAt",
-            "rid": "ri.LoraAdapter.trainedAt",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.LoraAdapter.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "trainingLoss": {
+          "trainedAt": {
             "dataType": {
-              "type": "double"
+              "type": "timestamp"
             },
-            "displayName": "TrainingLoss",
-            "rid": "ri.LoraAdapter.trainingLoss",
+            "displayName": "TrainedAt",
+            "rid": "ri.LoraAdapter.trainedAt",
             "status": {
               "type": "active"
             },
@@ -1717,7 +2034,7 @@
     "MemoryVault": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1726,9 +2043,9 @@
       },
       "linkTypes": [
         {
-          "apiName": "ownerIdentity",
+          "apiName": "ownedByAgent",
           "cardinality": "ONE",
-          "displayName": "ownerIdentity",
+          "displayName": "ownedByAgent",
           "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.AgentIdentity.agent-identity-owns-memory-vault.MemoryVault",
           "objectTypeApiName": "AgentIdentity",
@@ -1739,7 +2056,7 @@
         "aliases": [],
         "apiName": "MemoryVault",
         "datasources": [],
-        "description": "A persistent memory store for an agent, holding embeddings, conversation history, and RAG context.",
+        "description": "A persistent memory store for an agent, containing checkpointed context, embeddings, and retrieval-augmented state.",
         "displayName": "Memory Vault",
         "icon": {
           "color": "#2D72D2",
@@ -1749,6 +2066,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MemoryVault.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "checkpointCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "CheckpointCount",
+            "rid": "ri.MemoryVault.checkpointCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1785,24 +2126,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "entityId": {
+          "encrypted": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "EntityId",
-            "rid": "ri.MemoryVault.entityId",
+            "displayName": "Encrypted",
+            "rid": "ri.MemoryVault.encrypted",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "entryCount": {
+          "entityId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "EntryCount",
-            "rid": "ri.MemoryVault.entryCount",
+            "displayName": "EntityId",
+            "rid": "ri.MemoryVault.entityId",
             "status": {
               "type": "active"
             },
@@ -1833,24 +2174,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPrivate": {
+          "lastCheckpointAt": {
             "dataType": {
-              "type": "boolean"
+              "type": "timestamp"
             },
-            "displayName": "IsPrivate",
-            "rid": "ri.MemoryVault.isPrivate",
+            "displayName": "LastCheckpointAt",
+            "rid": "ri.MemoryVault.lastCheckpointAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastCheckpoint": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "LastCheckpoint",
-            "rid": "ri.MemoryVault.lastCheckpoint",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MemoryVault.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MemoryVault.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "storageBytes": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "StorageBytes",
+            "rid": "ri.MemoryVault.storageBytes",
             "status": {
               "type": "active"
             },
@@ -1881,12 +2246,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "vaultNamespace": {
+          "vaultIdentifier": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "VaultNamespace",
-            "rid": "ri.MemoryVault.vaultNamespace",
+            "displayName": "VaultIdentifier",
+            "rid": "ri.MemoryVault.vaultIdentifier",
             "status": {
               "type": "active"
             },
@@ -1903,7 +2268,7 @@
     "SwarmNode": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1912,19 +2277,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "inferenceSessions",
+          "apiName": "hostedAgents",
           "cardinality": "MANY",
-          "displayName": "inferenceSessions",
-          "linkTypeRid": "ri.SwarmNode.swarm-node-hosts-inference-session.InferenceSession",
-          "objectTypeApiName": "InferenceSession",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "memberIdentity",
-          "cardinality": "ONE",
-          "displayName": "memberIdentity",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.AgentIdentity.agent-identity-participates-in-swarm.SwarmNode",
+          "displayName": "hostedAgents",
+          "linkTypeRid": "ri.SwarmNode.swarm-node-hosts-agent-identity.AgentIdentity",
           "objectTypeApiName": "AgentIdentity",
           "status": "ACTIVE"
         }
@@ -1933,7 +2289,7 @@
         "aliases": [],
         "apiName": "SwarmNode",
         "datasources": [],
-        "description": "A participant in the Ameno swarm network, capable of coordinating inference, tool execution, and knowledge sharing.",
+        "description": "A node in the distributed swarm topology, representing a compute endpoint that hosts agent capabilities.",
         "displayName": "Swarm Node",
         "icon": {
           "color": "#2D72D2",
@@ -1943,12 +2299,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "connectedPeers": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "ConnectedPeers",
-            "rid": "ri.SwarmNode.connectedPeers",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SwarmNode.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "cpuCapacity": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "CpuCapacity",
+            "rid": "ri.SwarmNode.cpuCapacity",
             "status": {
               "type": "active"
             },
@@ -2015,36 +2383,84 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isDaemon": {
+          "gpuCapacity": {
             "dataType": {
-              "type": "boolean"
+              "type": "double"
             },
-            "displayName": "IsDaemon",
-            "rid": "ri.SwarmNode.isDaemon",
+            "displayName": "GpuCapacity",
+            "rid": "ri.SwarmNode.gpuCapacity",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastHeartbeat": {
+          "joinedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastHeartbeat",
-            "rid": "ri.SwarmNode.lastHeartbeat",
+            "displayName": "JoinedAt",
+            "rid": "ri.SwarmNode.joinedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "nodeRole": {
+          "lastHeartbeatAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastHeartbeatAt",
+            "rid": "ri.SwarmNode.lastHeartbeatAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "nodeIdentifier": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "NodeRole",
-            "rid": "ri.SwarmNode.nodeRole",
+            "displayName": "NodeIdentifier",
+            "rid": "ri.SwarmNode.nodeIdentifier",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "online": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Online",
+            "rid": "ri.SwarmNode.online",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SwarmNode.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SwarmNode.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2057,18 +2473,6 @@
             },
             "displayName": "UpdatedAt",
             "rid": "ri.SwarmNode.updatedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "uptimeSeconds": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "UptimeSeconds",
-            "rid": "ri.SwarmNode.uptimeSeconds",
             "status": {
               "type": "active"
             },
@@ -2097,7 +2501,7 @@
     "ToolDefinition": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2106,11 +2510,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "session",
-          "cardinality": "ONE",
-          "displayName": "session",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.InferenceSession.inference-session-uses-tool.ToolDefinition",
+          "apiName": "invokingSessions",
+          "cardinality": "MANY",
+          "displayName": "invokingSessions",
+          "linkTypeRid": "ri.ToolDefinition.tool-definition-invoked-by-session.InferenceSession",
           "objectTypeApiName": "InferenceSession",
           "status": "ACTIVE"
         }
@@ -2119,7 +2522,7 @@
         "aliases": [],
         "apiName": "ToolDefinition",
         "datasources": [],
-        "description": "A registered tool that agents can invoke during inference, such as file I/O, web search, or code execution.",
+        "description": "A declarative specification for a tool that agents can invoke, including input schema and execution constraints.",
         "displayName": "Tool Definition",
         "icon": {
           "color": "#2D72D2",
@@ -2129,6 +2532,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ToolDefinition.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -2201,24 +2616,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isEnabled": {
+          "lastInvokedAt": {
             "dataType": {
-              "type": "boolean"
+              "type": "timestamp"
             },
-            "displayName": "IsEnabled",
-            "rid": "ri.ToolDefinition.isEnabled",
+            "displayName": "LastInvokedAt",
+            "rid": "ri.ToolDefinition.lastInvokedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "schemaHash": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SchemaHash",
-            "rid": "ri.ToolDefinition.schemaHash",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ToolDefinition.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ToolDefinition.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "requiresEgress": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "RequiresEgress",
+            "rid": "ri.ToolDefinition.requiresEgress",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "schemaVersion": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SchemaVersion",
+            "rid": "ri.ToolDefinition.schemaVersion",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "toolIdentifier": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ToolIdentifier",
+            "rid": "ri.ToolDefinition.toolIdentifier",
             "status": {
               "type": "active"
             },
@@ -2231,18 +2694,6 @@
             },
             "displayName": "ToolName",
             "rid": "ri.ToolDefinition.toolName",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "toolVersion": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ToolVersion",
-            "rid": "ri.ToolDefinition.toolVersion",
             "status": {
               "type": "active"
             },
@@ -2279,54 +2730,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "amenoAgentSwarmGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "amenoAgentSwarmGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.ameno-agent-swarm-to-repository-anchor.AgentIdentity",
+          "objectTypeApiName": "AgentIdentity",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "amenoAgentSwarmDomainItems",
+          "cardinality": "MANY",
+          "displayName": "amenoAgentSwarmDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.ameno-agent-swarm-to-canonical-parent.AgentIdentity",
+          "objectTypeApiName": "AgentIdentity",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiAmeno",
-    "description": "Ontology for the Ameno distributed AI agent platform covering identity, inference, memory, and swarm orchestration across daemon and browser runtimes.",
-    "displayName": "Ameno AI Agent Ontology",
+    "description": "Governed ontology for the Ameno distributed AI agent swarm, covering agent identity, inference sessions, LoRA adapters, memory vaults, swarm nodes, and tool definitions with Kotoba S-form OaC invarian",
+    "displayName": "Ameno Agent Swarm Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-ameno-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },
