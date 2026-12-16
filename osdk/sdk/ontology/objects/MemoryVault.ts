@@ -17,24 +17,40 @@ import type {
 
 export namespace MemoryVault {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'checkpointCount'
     | 'createdAt'
     | 'egressPermitted'
     | 'embeddingDimension'
+    | 'encrypted'
     | 'entityId'
-    | 'entryCount'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPrivate'
-    | 'lastCheckpoint'
+    | 'lastCheckpointAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'storageBytes'
     | 'updatedAt'
     | 'validationDigest'
-    | 'vaultNamespace';
+    | 'vaultIdentifier';
 
   export interface Links {
-    readonly ownerIdentity: $SingleLinkAccessor<AgentIdentity>;
+    readonly ownedByAgent: $SingleLinkAccessor<AgentIdentity>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CheckpointCount'
+     */
+    readonly checkpointCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -56,15 +72,15 @@ export namespace MemoryVault {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
+     *   display name: 'Encrypted'
      */
-    readonly entityId: $PropType['string'];
+    readonly encrypted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EntryCount'
+     *   display name: 'EntityId'
      */
-    readonly entryCount: $PropType['integer'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -80,15 +96,27 @@ export namespace MemoryVault {
     /**
      *   property status: active
      *
-     *   display name: 'IsPrivate'
+     *   display name: 'LastCheckpointAt'
      */
-    readonly isPrivate: $PropType['boolean'] | undefined;
+    readonly lastCheckpointAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastCheckpoint'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastCheckpoint: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBytes'
+     */
+    readonly storageBytes: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -104,9 +132,9 @@ export namespace MemoryVault {
     /**
      *   property status: active
      *
-     *   display name: 'VaultNamespace'
+     *   display name: 'VaultIdentifier'
      */
-    readonly vaultNamespace: $PropType['string'] | undefined;
+    readonly vaultIdentifier: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +165,7 @@ export interface MemoryVault extends $ObjectTypeDefinition {
     strictProps: MemoryVault.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MemoryVault';
-    description: 'A persistent memory store for an agent, holding embeddings, conversation history, and RAG context.';
+    description: 'A persistent memory store for an agent, containing checkpointed context, embeddings, and retrieval-augmented state.';
     displayName: 'Memory Vault';
     icon: {
       type: 'blueprint';
@@ -146,18 +174,30 @@ export interface MemoryVault extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      ownerIdentity: $ObjectMetadata.Link<AgentIdentity, false>;
+      ownedByAgent: $ObjectMetadata.Link<AgentIdentity, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CheckpointCount'
+       */
+      checkpointCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,15 +219,15 @@ export interface MemoryVault extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
+       *   display name: 'Encrypted'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      encrypted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EntryCount'
+       *   display name: 'EntityId'
        */
-      entryCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,15 +243,27 @@ export interface MemoryVault extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPrivate'
+       *   display name: 'LastCheckpointAt'
        */
-      isPrivate: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastCheckpointAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastCheckpoint'
+       *   display name: 'OntologyVerificationState'
        */
-      lastCheckpoint: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBytes'
+       */
+      storageBytes: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -227,9 +279,9 @@ export interface MemoryVault extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'VaultNamespace'
+       *   display name: 'VaultIdentifier'
        */
-      vaultNamespace: $PropertyDef<'string', 'nullable', 'single'>;
+      vaultIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.MemoryVault';
     status: 'ACTIVE';

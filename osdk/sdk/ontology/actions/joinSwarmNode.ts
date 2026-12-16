@@ -11,11 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace joinSwarmNode {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    connectedPeers: {
-      displayName: 'ConnectedPeers';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    cpuCapacity: {
+      displayName: 'CpuCapacity';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'double';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,22 +53,46 @@ export namespace joinSwarmNode {
       nullable: false;
       type: 'string';
     };
-    isDaemon: {
-      displayName: 'IsDaemon';
+    gpuCapacity: {
+      displayName: 'GpuCapacity';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'double';
     };
-    lastHeartbeat: {
-      displayName: 'LastHeartbeat';
+    joinedAt: {
+      displayName: 'JoinedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    lastHeartbeatAt: {
+      displayName: 'LastHeartbeatAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    nodeRole: {
-      displayName: 'NodeRole';
+    nodeIdentifier: {
+      displayName: 'NodeIdentifier';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    online: {
+      displayName: 'Online';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -70,12 +100,6 @@ export namespace joinSwarmNode {
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
-    };
-    uptimeSeconds: {
-      displayName: 'UptimeSeconds';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
     };
     validationDigest: {
       displayName: 'ValidationDigest';
@@ -86,10 +110,12 @@ export namespace joinSwarmNode {
   };
 
   /**
-   * Register a new node into the swarm network, establishing peer connections and receiving a node role.
+   * Registers a new compute node into the swarm topology, performing capacity assessment and establishing heartbeat connectivity.
    */
   export interface Params {
-    readonly connectedPeers: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly cpuCapacity: ActionParam.PrimitiveType<'double'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,15 +127,21 @@ export namespace joinSwarmNode {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isDaemon?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly gpuCapacity?: ActionParam.PrimitiveType<'double'> | null;
 
-    readonly lastHeartbeat?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly joinedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly nodeRole: ActionParam.PrimitiveType<'string'>;
+    readonly lastHeartbeatAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly nodeIdentifier: ActionParam.PrimitiveType<'string'>;
+
+    readonly online?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly uptimeSeconds: ActionParam.PrimitiveType<'integer'>;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
   }
@@ -117,7 +149,7 @@ export namespace joinSwarmNode {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Register a new node into the swarm network, establishing peer connections and receiving a node role.
+     * Registers a new compute node into the swarm topology, performing capacity assessment and establishing heartbeat connectivity.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: joinSwarmNode.Params,
@@ -132,29 +164,33 @@ export namespace joinSwarmNode {
 }
 
 /**
- * Register a new node into the swarm network, establishing peer connections and receiving a node role.
+ * Registers a new compute node into the swarm topology, performing capacity assessment and establishing heartbeat connectivity.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} connectedPeers
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"double">} cpuCapacity
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isDaemon]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastHeartbeat]
- * @param {ActionParam.PrimitiveType<"string">} nodeRole
+ * @param {ActionParam.PrimitiveType<"double">} [gpuCapacity]
+ * @param {ActionParam.PrimitiveType<"timestamp">} joinedAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastHeartbeatAt]
+ * @param {ActionParam.PrimitiveType<"string">} nodeIdentifier
+ * @param {ActionParam.PrimitiveType<"boolean">} [online]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
- * @param {ActionParam.PrimitiveType<"integer">} uptimeSeconds
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface joinSwarmNode extends ActionDefinition<joinSwarmNode.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'joinSwarmNode';
-    description: 'Register a new node into the swarm network, establishing peer connections and receiving a node role.';
+    description: 'Registers a new compute node into the swarm topology, performing capacity assessment and establishing heartbeat connectivity.';
     displayName: 'Join Swarm Node';
     modifiedEntities: {
       SwarmNode: {

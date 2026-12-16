@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace checkpointMemoryVault {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    checkpointCount: {
+      displayName: 'CheckpointCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -29,17 +41,17 @@ export namespace checkpointMemoryVault {
       nullable: false;
       type: 'integer';
     };
+    encrypted: {
+      displayName: 'Encrypted';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
     entityId: {
       displayName: 'EntityId';
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    entryCount: {
-      displayName: 'EntryCount';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -53,17 +65,29 @@ export namespace checkpointMemoryVault {
       nullable: false;
       type: 'string';
     };
-    isPrivate: {
-      displayName: 'IsPrivate';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    lastCheckpoint: {
-      displayName: 'LastCheckpoint';
+    lastCheckpointAt: {
+      displayName: 'LastCheckpointAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    storageBytes: {
+      displayName: 'StorageBytes';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -77,8 +101,8 @@ export namespace checkpointMemoryVault {
       nullable: false;
       type: 'string';
     };
-    vaultNamespace: {
-      displayName: 'VaultNamespace';
+    vaultIdentifier: {
+      displayName: 'VaultIdentifier';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,38 +110,46 @@ export namespace checkpointMemoryVault {
   };
 
   /**
-   * Persist the current state of a memory vault to durable storage, updating the lastCheckpoint timestamp.
+   * Creates a new checkpoint in the memory vault, capturing the current embedding state and context window.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly checkpointCount: ActionParam.PrimitiveType<'integer'>;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly embeddingDimension: ActionParam.PrimitiveType<'integer'>;
 
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
+    readonly encrypted?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly entryCount: ActionParam.PrimitiveType<'integer'>;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPrivate?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly lastCheckpointAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly lastCheckpoint?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly storageBytes?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly vaultNamespace: ActionParam.PrimitiveType<'string'>;
+    readonly vaultIdentifier: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Persist the current state of a memory vault to durable storage, updating the lastCheckpoint timestamp.
+     * Creates a new checkpoint in the memory vault, capturing the current embedding state and context window.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: checkpointMemoryVault.Params,
@@ -132,29 +164,33 @@ export namespace checkpointMemoryVault {
 }
 
 /**
- * Persist the current state of a memory vault to durable storage, updating the lastCheckpoint timestamp.
+ * Creates a new checkpoint in the memory vault, capturing the current embedding state and context window.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"integer">} checkpointCount
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"integer">} embeddingDimension
+ * @param {ActionParam.PrimitiveType<"boolean">} [encrypted]
  * @param {ActionParam.PrimitiveType<"string">} entityId
- * @param {ActionParam.PrimitiveType<"integer">} entryCount
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isPrivate]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastCheckpoint]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastCheckpointAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} [storageBytes]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} vaultNamespace
+ * @param {ActionParam.PrimitiveType<"string">} vaultIdentifier
  */
 export interface checkpointMemoryVault extends ActionDefinition<checkpointMemoryVault.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'checkpointMemoryVault';
-    description: 'Persist the current state of a memory vault to durable storage, updating the lastCheckpoint timestamp.';
+    description: 'Creates a new checkpoint in the memory vault, capturing the current embedding state and context window.';
     displayName: 'Checkpoint Memory Vault';
     modifiedEntities: {
       MemoryVault: {

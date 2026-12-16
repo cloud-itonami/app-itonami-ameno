@@ -11,16 +11,28 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace trainLoraAdapter {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    adapterName: {
-      displayName: 'AdapterName';
+    active: {
+      displayName: 'Active';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    adapterIdentifier: {
+      displayName: 'AdapterIdentifier';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    baseModelId: {
-      displayName: 'BaseModelId';
+    alpha: {
+      displayName: 'Alpha';
       multiplicity: false;
       nullable: false;
+      type: 'double';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -53,23 +65,29 @@ export namespace trainLoraAdapter {
       nullable: false;
       type: 'string';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     rank: {
       displayName: 'Rank';
       multiplicity: false;
       nullable: false;
       type: 'integer';
     };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     trainedAt: {
       displayName: 'TrainedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
-    };
-    trainingLoss: {
-      displayName: 'TrainingLoss';
-      multiplicity: false;
-      nullable: true;
-      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,12 +104,16 @@ export namespace trainLoraAdapter {
   };
 
   /**
-   * Initiate or continue training a LoRA adapter on a base model using collected training data from memory vaults.
+   * Trains a new LoRA adapter or updates an existing one, computing and storing the validation digest upon completion.
    */
   export interface Params {
-    readonly adapterName: ActionParam.PrimitiveType<'string'>;
+    readonly active?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly baseModelId: ActionParam.PrimitiveType<'string'>;
+    readonly adapterIdentifier: ActionParam.PrimitiveType<'string'>;
+
+    readonly alpha: ActionParam.PrimitiveType<'double'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,11 +125,13 @@ export namespace trainLoraAdapter {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly rank: ActionParam.PrimitiveType<'integer'>;
 
-    readonly trainedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly trainingLoss?: ActionParam.PrimitiveType<'double'> | null;
+    readonly trainedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace trainLoraAdapter {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Initiate or continue training a LoRA adapter on a base model using collected training data from memory vaults.
+     * Trains a new LoRA adapter or updates an existing one, computing and storing the validation digest upon completion.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: trainLoraAdapter.Params,
@@ -132,29 +156,32 @@ export namespace trainLoraAdapter {
 }
 
 /**
- * Initiate or continue training a LoRA adapter on a base model using collected training data from memory vaults.
+ * Trains a new LoRA adapter or updates an existing one, computing and storing the validation digest upon completion.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} adapterName
- * @param {ActionParam.PrimitiveType<"string">} baseModelId
+ * @param {ActionParam.PrimitiveType<"boolean">} [active]
+ * @param {ActionParam.PrimitiveType<"string">} adapterIdentifier
+ * @param {ActionParam.PrimitiveType<"double">} alpha
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"integer">} rank
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [trainedAt]
- * @param {ActionParam.PrimitiveType<"double">} [trainingLoss]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface trainLoraAdapter extends ActionDefinition<trainLoraAdapter.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'trainLoraAdapter';
-    description: 'Initiate or continue training a LoRA adapter on a base model using collected training data from memory vaults.';
+    description: 'Trains a new LoRA adapter or updates an existing one, computing and storing the validation digest upon completion.';
     displayName: 'Train LoRA Adapter';
     modifiedEntities: {
       LoraAdapter: {

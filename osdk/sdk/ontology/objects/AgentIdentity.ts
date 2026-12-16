@@ -1,8 +1,11 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { InferenceSession } from './InferenceSession.js';
 import type { MemoryVault } from './MemoryVault.js';
 import type { SwarmNode } from './SwarmNode.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +21,38 @@ import type {
 
 export namespace AgentIdentity {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'didIdentifier'
+    | 'displayName'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'publicKeyHash'
+    | 'ontologyVerificationState'
     | 'registrationTimestamp'
-    | 'trustLevel'
+    | 'repositoryAnchorId'
+    | 'revoked'
+    | 'swarmRole'
+    | 'trustScore'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly memoryVaults: MemoryVault.ObjectSet;
-    readonly swarmMemberships: SwarmNode.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly hostedByNode: $SingleLinkAccessor<SwarmNode>;
+    readonly ownedVaults: MemoryVault.ObjectSet;
+    readonly participatingSessions: InferenceSession.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -49,6 +65,12 @@ export namespace AgentIdentity {
      *   display name: 'DidIdentifier'
      */
     readonly didIdentifier: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DisplayName'
+     */
+    readonly displayName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,15 +98,9 @@ export namespace AgentIdentity {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'PublicKeyHash'
-     */
-    readonly publicKeyHash: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -94,9 +110,27 @@ export namespace AgentIdentity {
     /**
      *   property status: active
      *
-     *   display name: 'TrustLevel'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly trustLevel: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Revoked'
+     */
+    readonly revoked: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SwarmRole'
+     */
+    readonly swarmRole: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TrustScore'
+     */
+    readonly trustScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +173,7 @@ export interface AgentIdentity extends $ObjectTypeDefinition {
     strictProps: AgentIdentity.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AgentIdentity';
-    description: 'A DID-based cryptographic identity for an Ameno agent instance, used for authenticated peer-to-peer communication.';
+    description: 'A registered autonomous agent with a DID-based cryptographic identity, capable of participating in swarm coordination and inference.';
     displayName: 'Agent Identity';
     icon: {
       type: 'blueprint';
@@ -148,19 +182,28 @@ export interface AgentIdentity extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      memoryVaults: $ObjectMetadata.Link<MemoryVault, true>;
-      swarmMemberships: $ObjectMetadata.Link<SwarmNode, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      hostedByNode: $ObjectMetadata.Link<SwarmNode, false>;
+      ownedVaults: $ObjectMetadata.Link<MemoryVault, true>;
+      participatingSessions: $ObjectMetadata.Link<InferenceSession, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,6 +216,12 @@ export interface AgentIdentity extends $ObjectTypeDefinition {
        *   display name: 'DidIdentifier'
        */
       didIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DisplayName'
+       */
+      displayName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,15 +249,9 @@ export interface AgentIdentity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'PublicKeyHash'
-       */
-      publicKeyHash: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,9 +261,27 @@ export interface AgentIdentity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'TrustLevel'
+       *   display name: 'RepositoryAnchorId'
        */
-      trustLevel: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Revoked'
+       */
+      revoked: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SwarmRole'
+       */
+      swarmRole: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TrustScore'
+       */
+      trustScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

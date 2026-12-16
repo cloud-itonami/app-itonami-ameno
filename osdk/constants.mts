@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-ameno" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-ameno-v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.amenoaiagentontology" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.amenoagentswarm" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiAmeno" as const;
-export const ONTOLOGY_DISPLAY_NAME = "Ameno AI Agent Ontology" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for the Ameno distributed AI agent platform covering identity, inference, memory, and swarm orchestration across daemon and browser runtimes." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/ameno-ai-agent-ontology-osdk/1" as const;
+export const ONTOLOGY_DISPLAY_NAME = "Ameno Agent Swarm Ontology" as const;
+export const ONTOLOGY_SUMMARY = "Governed ontology for the Ameno distributed AI agent swarm, covering agent identity, inference sessions, LoRA adapters, memory vaults, swarm nodes, and tool definitions with Kotoba S-form OaC invarian" as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "amenoAgentSwarmToRepositoryAnchor",
+    "fromObject": "AgentIdentity",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "amenoAgentSwarmToCanonicalParent",
+    "fromObject": "AgentIdentity",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 2 as const;
+export const SDK_PACKAGE_NAME = "@itonami/ameno-agent-swarm-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -19,18 +41,26 @@ export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 export const OBJECT_TYPE_PRIMARY_KEYS = {
   "AgentIdentity": "entityId",
   "InferenceSession": "entityId",
+  "LoraAdapter": "entityId",
   "MemoryVault": "entityId",
   "SwarmNode": "entityId",
-  "ToolDefinition": "entityId",
-  "LoraAdapter": "entityId"
+  "ToolDefinition": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
   "register-agent-identity": {
     "objectType": "AgentIdentity",
     "primaryKey": "entityId"
   },
+  "revoke-agent-identity": {
+    "objectType": "AgentIdentity",
+    "primaryKey": "entityId"
+  },
   "start-inference-session": {
     "objectType": "InferenceSession",
+    "primaryKey": "entityId"
+  },
+  "train-lora-adapter": {
+    "objectType": "LoraAdapter",
     "primaryKey": "entityId"
   },
   "checkpoint-memory-vault": {
@@ -39,14 +69,6 @@ export const ACTION_BINDINGS = {
   },
   "join-swarm-node": {
     "objectType": "SwarmNode",
-    "primaryKey": "entityId"
-  },
-  "train-lora-adapter": {
-    "objectType": "LoraAdapter",
-    "primaryKey": "entityId"
-  },
-  "revoke-agent-identity": {
-    "objectType": "AgentIdentity",
     "primaryKey": "entityId"
   }
 } as const;

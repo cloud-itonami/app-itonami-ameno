@@ -17,36 +17,51 @@ import type {
 
 export namespace LoraAdapter {
   export type PropertyKeys =
-    | 'adapterName'
-    | 'baseModelId'
+    | 'active'
+    | 'adapterIdentifier'
+    | 'alpha'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'ontologyVerificationState'
     | 'rank'
+    | 'repositoryAnchorId'
     | 'trainedAt'
-    | 'trainingLoss'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly augmentedSessions: InferenceSession.ObjectSet;
+    readonly usedBySession: $SingleLinkAccessor<InferenceSession>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AdapterName'
+     *   display name: 'Active'
      */
-    readonly adapterName: $PropType['string'] | undefined;
+    readonly active: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BaseModelId'
+     *   display name: 'AdapterIdentifier'
      */
-    readonly baseModelId: $PropType['string'] | undefined;
+    readonly adapterIdentifier: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Alpha'
+     */
+    readonly alpha: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +95,27 @@ export namespace LoraAdapter {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'Rank'
      */
     readonly rank: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TrainedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly trainedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TrainingLoss'
+     *   display name: 'TrainedAt'
      */
-    readonly trainingLoss: $PropType['double'] | undefined;
+    readonly trainedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface LoraAdapter extends $ObjectTypeDefinition {
     strictProps: LoraAdapter.StrictProps;
     requiredProps: 'entityId';
     apiName: 'LoraAdapter';
-    description: 'A Low-Rank Adaptation weight set used to fine-tune a base model for a specific task or domain.';
+    description: 'A Low-Rank Adaptation weight set trained or loaded for a specific agent or task domain.';
     displayName: 'LoRA Adapter';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface LoraAdapter extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      augmentedSessions: $ObjectMetadata.Link<InferenceSession, true>;
+      usedBySession: $ObjectMetadata.Link<InferenceSession, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +182,27 @@ export interface LoraAdapter extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AdapterName'
+       *   display name: 'Active'
        */
-      adapterName: $PropertyDef<'string', 'nullable', 'single'>;
+      active: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BaseModelId'
+       *   display name: 'AdapterIdentifier'
        */
-      baseModelId: $PropertyDef<'string', 'nullable', 'single'>;
+      adapterIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Alpha'
+       */
+      alpha: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +236,27 @@ export interface LoraAdapter extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'Rank'
        */
       rank: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TrainedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      trainedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TrainingLoss'
+       *   display name: 'TrainedAt'
        */
-      trainingLoss: $PropertyDef<'double', 'nullable', 'single'>;
+      trainedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

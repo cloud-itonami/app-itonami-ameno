@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { InferenceSession } from './InferenceSession.js';
 import type { AgentIdentity } from './AgentIdentity.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,31 +17,40 @@ import type {
 
 export namespace SwarmNode {
   export type PropertyKeys =
-    | 'connectedPeers'
+    | 'canonicalTargetId'
+    | 'cpuCapacity'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isDaemon'
-    | 'lastHeartbeat'
-    | 'nodeRole'
+    | 'gpuCapacity'
+    | 'joinedAt'
+    | 'lastHeartbeatAt'
+    | 'nodeIdentifier'
+    | 'online'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'uptimeSeconds'
     | 'validationDigest';
 
   export interface Links {
-    readonly inferenceSessions: InferenceSession.ObjectSet;
-    readonly memberIdentity: $SingleLinkAccessor<AgentIdentity>;
+    readonly hostedAgents: AgentIdentity.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ConnectedPeers'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly connectedPeers: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CpuCapacity'
+     */
+    readonly cpuCapacity: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -76,33 +84,51 @@ export namespace SwarmNode {
     /**
      *   property status: active
      *
-     *   display name: 'IsDaemon'
+     *   display name: 'GpuCapacity'
      */
-    readonly isDaemon: $PropType['boolean'] | undefined;
+    readonly gpuCapacity: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastHeartbeat'
+     *   display name: 'JoinedAt'
      */
-    readonly lastHeartbeat: $PropType['timestamp'] | undefined;
+    readonly joinedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'NodeRole'
+     *   display name: 'LastHeartbeatAt'
      */
-    readonly nodeRole: $PropType['string'] | undefined;
+    readonly lastHeartbeatAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'NodeIdentifier'
+     */
+    readonly nodeIdentifier: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Online'
+     */
+    readonly online: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'UptimeSeconds'
-     */
-    readonly uptimeSeconds: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +165,7 @@ export interface SwarmNode extends $ObjectTypeDefinition {
     strictProps: SwarmNode.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SwarmNode';
-    description: 'A participant in the Ameno swarm network, capable of coordinating inference, tool execution, and knowledge sharing.';
+    description: 'A node in the distributed swarm topology, representing a compute endpoint that hosts agent capabilities.';
     displayName: 'Swarm Node';
     icon: {
       type: 'blueprint';
@@ -148,14 +174,13 @@ export interface SwarmNode extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      inferenceSessions: $ObjectMetadata.Link<InferenceSession, true>;
-      memberIdentity: $ObjectMetadata.Link<AgentIdentity, false>;
+      hostedAgents: $ObjectMetadata.Link<AgentIdentity, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +189,15 @@ export interface SwarmNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ConnectedPeers'
+       *   display name: 'CanonicalTargetId'
        */
-      connectedPeers: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CpuCapacity'
+       */
+      cpuCapacity: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,33 +231,51 @@ export interface SwarmNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsDaemon'
+       *   display name: 'GpuCapacity'
        */
-      isDaemon: $PropertyDef<'boolean', 'nullable', 'single'>;
+      gpuCapacity: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastHeartbeat'
+       *   display name: 'JoinedAt'
        */
-      lastHeartbeat: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      joinedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'NodeRole'
+       *   display name: 'LastHeartbeatAt'
        */
-      nodeRole: $PropertyDef<'string', 'nullable', 'single'>;
+      lastHeartbeatAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'NodeIdentifier'
+       */
+      nodeIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Online'
+       */
+      online: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'UptimeSeconds'
-       */
-      uptimeSeconds: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -17,24 +17,34 @@ import type {
 
 export namespace ToolDefinition {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'invocationCount'
-    | 'isEnabled'
-    | 'schemaHash'
+    | 'lastInvokedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'requiresEgress'
+    | 'schemaVersion'
+    | 'toolIdentifier'
     | 'toolName'
-    | 'toolVersion'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly session: $SingleLinkAccessor<InferenceSession>;
+    readonly invokingSessions: InferenceSession.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +84,45 @@ export namespace ToolDefinition {
     /**
      *   property status: active
      *
-     *   display name: 'IsEnabled'
+     *   display name: 'LastInvokedAt'
      */
-    readonly isEnabled: $PropType['boolean'] | undefined;
+    readonly lastInvokedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SchemaHash'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly schemaHash: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RequiresEgress'
+     */
+    readonly requiresEgress: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemaVersion'
+     */
+    readonly schemaVersion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ToolIdentifier'
+     */
+    readonly toolIdentifier: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ToolName'
      */
     readonly toolName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ToolVersion'
-     */
-    readonly toolVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +165,7 @@ export interface ToolDefinition extends $ObjectTypeDefinition {
     strictProps: ToolDefinition.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ToolDefinition';
-    description: 'A registered tool that agents can invoke during inference, such as file I/O, web search, or code execution.';
+    description: 'A declarative specification for a tool that agents can invoke, including input schema and execution constraints.';
     displayName: 'Tool Definition';
     icon: {
       type: 'blueprint';
@@ -146,18 +174,24 @@ export interface ToolDefinition extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      session: $ObjectMetadata.Link<InferenceSession, false>;
+      invokingSessions: $ObjectMetadata.Link<InferenceSession, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +231,45 @@ export interface ToolDefinition extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsEnabled'
+       *   display name: 'LastInvokedAt'
        */
-      isEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastInvokedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SchemaHash'
+       *   display name: 'OntologyVerificationState'
        */
-      schemaHash: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RequiresEgress'
+       */
+      requiresEgress: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemaVersion'
+       */
+      schemaVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ToolIdentifier'
+       */
+      toolIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ToolName'
        */
       toolName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ToolVersion'
-       */
-      toolVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
